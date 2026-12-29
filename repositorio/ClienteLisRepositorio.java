@@ -4,11 +4,10 @@ import org.poointerface.modelo.Cliente;
 
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.Comparator;
 import java.util.List;
 
-public class ClienteLisRepositorio implements CrudRepositorio,
-        OrdenableRepositorio, PaginableRepositorio {
+public class ClienteLisRepositorio implements CrudRepositorio<Cliente>,
+        OrdenableRepositorio<Cliente>, PaginableRepositorio<Cliente> {
 
     private List<Cliente> dataSource;
 
@@ -23,14 +22,10 @@ public class ClienteLisRepositorio implements CrudRepositorio,
 
     @Override
     public Cliente porId(Integer id) {
-        Cliente c = null;
-        for (Cliente cli : dataSource) {
-            if (cli.getId() != null && cli.getId().equals(id)) {
-                c = cli;
-                break;
-            }
-        }
-        return c;
+        return dataSource.stream()
+                .filter(cli -> cli.getId() != null && cli.getId().equals(id))
+                .findFirst()
+                .orElse(null);
     }
 
     @Override
@@ -57,29 +52,16 @@ public class ClienteLisRepositorio implements CrudRepositorio,
 
     @Override
     public List<Cliente> listar(String campo, Direccion direccion) {
-
-        dataSource.sort(new Comparator<Cliente>() {
-            @Override
-            public int compare(Cliente a, Cliente b) {
-                int resultado = 0;
-                
-                String c = (campo == null) ? "" : campo.toLowerCase();
-                switch (c) {
-                    case "id":
-                        resultado = a.getId().compareTo(b.getId());
-                        break;
-                    case "nombre":
-                        resultado = a.getNombre().compareTo(b.getNombre());
-                        break;
-                    case "apellido":
-                        resultado = a.getApellido().compareTo(b.getApellido());
-                        break;
-                    default:
-                        resultado = 0;
-                }
-                // Si la dirección es DESC, invertimos el resultado
-                return direccion == Direccion.ASC ? resultado : -resultado;
-            }
+        dataSource.sort((a, b) -> {
+            String c = (campo == null) ? "" : campo.toLowerCase();
+            int resultado = switch (c) {
+                case "id" -> a.getId().compareTo(b.getId());
+                case "nombre" -> a.getNombre().compareTo(b.getNombre());
+                case "apellido" -> a.getApellido().compareTo(b.getApellido());
+                default -> 0;
+            };
+            // Si la dirección es DESC, invertimos el resultado
+            return direccion == Direccion.ASC ? resultado : -resultado;
         });
         return dataSource;
     }

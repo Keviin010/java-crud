@@ -8,25 +8,36 @@ Proyecto educativo de consola que administra clientes en memoria mediante operac
 
 - **Encapsulación:** `Cliente` mantiene sus atributos privados y expone constructores, getters y setters.
 - **Abstracción:** `CrudRepositorio`, `OrdenableRepositorio` y `PaginableRepositorio` separan los contratos de su implementación.
-- **Polimorfismo:** `AppRepositorio` utiliza una referencia `CrudRepositorio` respaldada por `ClienteLisRepositorio`.
+- **Polimorfismo:** `AppRepositorio` utiliza una referencia `CrudRepositorio<Cliente>` respaldada por `ClienteLisRepositorio`.
 - **Implementación de múltiples interfaces:** `ClienteLisRepositorio` reúne las tres capacidades. No hay herencia múltiple entre clases ni interfaces que extiendan otras interfaces en el código actual.
 - **Composición y colecciones:** el repositorio almacena objetos `Cliente` en una `List` respaldada por `ArrayList`.
 - **Separación de responsabilidades:** el modelo representa los datos, el repositorio los gestiona y la aplicación demuestra su uso.
 
 ## Tecnologías y requisitos
 
-- Java y biblioteca estándar: colecciones, `Comparator`, expresiones lambda y referencias a métodos.
-- JDK 8 o posterior, con `javac` y `java` disponibles en la terminal.
-- No se declara una versión de Java en archivos de configuración. Java 8 es el mínimo deducido de las características utilizadas, no una versión verificada mediante CI.
-- No hay Maven, Gradle, dependencias externas ni pruebas automatizadas configuradas.
+- Java y biblioteca estándar: colecciones, expresiones lambda, streams, referencias a métodos, `var` y expresiones `switch` con flechas.
+- JDK 21 o posterior (probado en CI con 21 y 23), con `javac` y `java` disponibles en la terminal.
+- Maven para la compilación recomendada. `pom.xml` establece Java 21 como versión objetivo y codificación UTF-8.
+- CI compila y empaqueta con Maven en Java 21 y 23. No hay Gradle, dependencias externas ni pruebas automatizadas configuradas.
 
 ## Compilar y ejecutar
 
 Desde la carpeta raíz del proyecto, después de obtener una copia local:
 
+### Con Maven
+
+```sh
+mvn package
+java -cp target/classes org.poointerface.AppRepositorio
+```
+
+Maven conserva la organización actual de los fuentes en la raíz y genera el paquete JAR en `target`.
+
+### Alternativa con javac
+
 ```sh
 mkdir -p out
-javac -encoding UTF-8 -d out AppRepositorio.java modelo/Cliente.java repositorio/*.java
+javac --release 21 -encoding UTF-8 -d out AppRepositorio.java modelo/Cliente.java repositorio/*.java
 java -cp out org.poointerface.AppRepositorio
 ```
 
@@ -38,6 +49,8 @@ La aplicación imprime los clientes iniciales, una selección paginada, el lista
 
 ```text
 AppRepositorio.java                 Punto de entrada y demostración
+pom.xml                             Compilación Maven para Java 21
+.github/workflows/ci.yml             CI con Java 21 y 23
 modelo/
   Cliente.java                      Identificador, nombre y apellido
 repositorio/
@@ -79,7 +92,7 @@ repo.editar(actualizado);
 repo.eliminar(luis.getId());
 ```
 
-En `AppRepositorio`, las capacidades adicionales se acceden mediante conversiones a `PaginableRepositorio` y `OrdenableRepositorio`, porque la variable está declarada como `CrudRepositorio`.
+En `AppRepositorio`, las capacidades adicionales se acceden mediante conversiones a `PaginableRepositorio<Cliente>` y `OrdenableRepositorio<Cliente>`, porque la variable está declarada como `CrudRepositorio<Cliente>`.
 
 ## Comportamiento y límites actuales
 
