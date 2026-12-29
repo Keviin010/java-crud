@@ -1,0 +1,36 @@
+# Bytecode y artefactos Java
+*.class
+*.jar
+*.war
+*.ear
+*.nar
+hs_err_pid*
+replay_pid*
+
+# Salidas de compilación
+out/
+bin/
+target/
+build/
+.gradle/
+
+# IntelliJ IDEA
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# Eclipse y NetBeans
+.classpath
+.project
+.settings/
+nbproject/private/
+nbbuild/
+dist/
+
+# Archivos temporales y del sistema
+*.log
+*.tmp
+*~
+.DS_Store
+Thumbs.db
