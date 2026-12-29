@@ -8,22 +8,19 @@ import java.util.List;
 public class AppRepositorio {
     public static void main(String[] args) {
 
-        CrudRepositorio repo = new ClienteLisRepositorio();
+        CrudRepositorio<Cliente> repo = new ClienteLisRepositorio();
         repo.crear(new Cliente("Luis","Ramos"));
         repo.crear(new Cliente("Carlos","Gomez"));
         repo.crear(new Cliente("Mateo","Petro"));
         repo.crear(new Cliente("Kevin","Cuesta"));
-
         List<Cliente> clientes = repo.listar();
         clientes.forEach(System.out::println);
 
         System.out.println("===== Paginable =====");
-
-        List<Cliente> paginable = ((PaginableRepositorio)repo).listar(1, 3);
+        List<Cliente> paginable = ((PaginableRepositorio<Cliente>) repo).listar(1, 3);
         paginable.forEach(cliente -> System.out.println(cliente));
-
         System.out.println("===== Ordenar =====");
-        List<Cliente> ClientesOrdenAsc =((OrdenableRepositorio)repo).
+        List<Cliente> ClientesOrdenAsc = ((OrdenableRepositorio<Cliente>) repo).
                                         listar("nombre", Direccion.ASC);
 
         for (Cliente client: ClientesOrdenAsc){
