@@ -53,22 +53,13 @@ public class ClienteLisRepositorio implements CrudRepositorio<Cliente>,
     @Override
     public List<Cliente> listar(String campo, Direccion direccion) {
         dataSource.sort((a, b) -> {
-            int resultado = 0;
             String c = (campo == null) ? "" : campo.toLowerCase();
-            switch (c) {
-                case "id":
-                    resultado = a.getId().compareTo(b.getId());
-                    break;
-                case "nombre":
-                    resultado = a.getNombre().compareTo(b.getNombre());
-                    break;
-                case "apellido":
-                    resultado = a.getApellido().compareTo(b.getApellido());
-                    break;
-                default:
-                    resultado = 0;
-                    break;
-            }
+            int resultado = switch (c) {
+                case "id" -> a.getId().compareTo(b.getId());
+                case "nombre" -> a.getNombre().compareTo(b.getNombre());
+                case "apellido" -> a.getApellido().compareTo(b.getApellido());
+                default -> 0;
+            };
             // Si la dirección es DESC, invertimos el resultado
             return direccion == Direccion.ASC ? resultado : -resultado;
         });
