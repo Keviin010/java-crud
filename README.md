@@ -1,59 +1,96 @@
-# Java CRUD Repository with Interfaces
+# Java CRUD con interfaces
 
 ## Descripción
-Este proyecto implementa un repositorio CRUD en Java utilizando interfaces y herencia múltiple entre interfaces, aplicando principios de Programación Orientada a Objetos (POO), clean code, ordenamiento y paginación de datos.
 
-El objetivo principal es demostrar cómo estructurar un repositorio desacoplado, flexible y extensible, siguiendo un enfoque conceptual similar al *Repository Pattern*, ampliamente utilizado en aplicaciones backend y frameworks como Spring.
+Proyecto educativo de consola que administra clientes en memoria mediante operaciones CRUD, ordenamiento y paginación. Su objetivo es practicar diseño orientado a objetos sin frameworks ni base de datos. Los datos se pierden al finalizar el programa.
 
----
+## Conceptos de POO aplicados
 
-## Conceptos aplicados
-- Programación Orientada a Objetos (POO)
-- Interfaces en Java
-- Herencia múltiple entre interfaces
-- Patrón Repository (conceptual)
-- CRUD (Create, Read, Update, Delete)
-- Ordenamiento de datos mediante `Comparator`
-- Paginación de resultados
-- Principio de Responsabilidad Única (SRP)
-- Código limpio, legible y mantenible
+- **Encapsulación:** `Cliente` mantiene sus atributos privados y expone constructores, getters y setters.
+- **Abstracción:** `CrudRepositorio`, `OrdenableRepositorio` y `PaginableRepositorio` separan los contratos de su implementación.
+- **Polimorfismo:** `AppRepositorio` utiliza una referencia `CrudRepositorio` respaldada por `ClienteLisRepositorio`.
+- **Implementación de múltiples interfaces:** `ClienteLisRepositorio` reúne las tres capacidades. No hay herencia múltiple entre clases ni interfaces que extiendan otras interfaces en el código actual.
+- **Composición y colecciones:** el repositorio almacena objetos `Cliente` en una `List` respaldada por `ArrayList`.
+- **Separación de responsabilidades:** el modelo representa los datos, el repositorio los gestiona y la aplicación demuestra su uso.
 
----
+## Tecnologías y requisitos
 
-## Funcionamiento general
-- **CrudRepositorio**: define las operaciones básicas de creación, lectura, actualización y eliminación.
-- **OrdenableRepositorio**: agrega la capacidad de ordenar los registros según distintos criterios.
-- **PaginableRepositorio**: permite paginar los resultados para manejar colecciones de forma eficiente.
-- **ClienteListRepositorio**: implementación concreta que combina múltiples interfaces y gestiona los datos en memoria.
-- **EjemploRepositorio**: clase con método `main` que demuestra el uso y comportamiento del repositorio.
+- Java y biblioteca estándar: colecciones, `Comparator`, expresiones lambda y referencias a métodos.
+- JDK 8 o posterior, con `javac` y `java` disponibles en la terminal.
+- No se declara una versión de Java en archivos de configuración. Java 8 es el mínimo deducido de las características utilizadas, no una versión verificada mediante CI.
+- No hay Maven, Gradle, dependencias externas ni pruebas automatizadas configuradas.
 
----
+## Compilar y ejecutar
 
-## Ejemplo de uso
+Desde la carpeta raíz del proyecto, después de obtener una copia local:
 
-<img width="1028" height="270" alt="p1" src="https://github.com/user-attachments/assets/e71f8552-3245-41a4-8bb8-8e865a33b659" />
+```sh
+mkdir -p out
+javac -encoding UTF-8 -d out AppRepositorio.java modelo/Cliente.java repositorio/*.java
+java -cp out org.poointerface.AppRepositorio
+```
 
----
+En PowerShell o CMD, crea `out` con `mkdir out` si no existe y ejecuta los mismos comandos de compilación y ejecución. El parámetro `-d out` genera las carpetas correspondientes al paquete `org.poointerface`, aunque los fuentes estén organizados directamente en la raíz.
 
-## Objetivo del proyecto
-Proyecto con fines educativos y demostrativos, enfocado en reforzar conceptos intermedios de Java backend y buenas prácticas de diseño orientado a objetos, sirviendo como base conceptual para arquitecturas más complejas y el uso posterior de frameworks como Spring Boot.
+La aplicación imprime los clientes iniciales, una selección paginada, el listado ordenado por nombre y la actualización del cliente con identificador 2. La demostración de eliminación está comentada en `AppRepositorio.java`.
 
----
+## Estructura
 
-## Tecnologías utilizadas
-- Java
-- Colecciones (`List`, `ArrayList`)
-- Interfaces
-- `Comparator`
+```text
+AppRepositorio.java                 Punto de entrada y demostración
+modelo/
+  Cliente.java                      Identificador, nombre y apellido
+repositorio/
+  CrudRepositorio.java              Crear, listar, buscar, editar y eliminar
+  OrdenableRepositorio.java         Listar por campo y dirección
+  PaginableRepositorio.java         Listar por intervalo de índices
+  ClienteLisRepositorio.java        Implementación en memoria
+  Direccion.java                    ASC y DESC
+LICENSE                             Licencia MIT
+README.md                           Documentación del proyecto
+```
 
----
+## Ejemplos con la API real
 
-## Autor
-**Kevin Royo**  
-Estudiante de Ingeniería de Software  
+Dentro de un método Java, con los imports de `org.poointerface.modelo.Cliente` y `org.poointerface.repositorio.*`:
+```java
+ClienteLisRepositorio repo = new ClienteLisRepositorio();
+Cliente luis = new Cliente("Luis", "Ramos");
+repo.crear(luis);
+repo.crear(new Cliente("Carlos", "Gomez"));
 
+// Consultar todos y buscar por identificador.
+repo.listar().forEach(System.out::println);
+Cliente encontrado = repo.porId(luis.getId());
+System.out.println(encontrado);
 
----
+// Ordenar por nombre de forma ascendente.
+repo.listar("nombre", Direccion.ASC).forEach(System.out::println);
 
-## Licencia
-Este proyecto está bajo la licencia **MIT**. Consulta el archivo `LICENSE` para más información.
+// Seleccionar los índices 0 y 1: inicio inclusivo, fin exclusivo.
+repo.listar(0, 2).forEach(System.out::println);
+
+// Actualizar conservando el identificador original.
+Cliente actualizado = new Cliente("Luis", "Pérez");
+actualizado.setId(luis.getId());
+repo.editar(actualizado);
+
+// Eliminar por identificador.
+repo.eliminar(luis.getId());
+```
+
+En `AppRepositorio`, las capacidades adicionales se acceden mediante conversiones a `PaginableRepositorio` y `OrdenableRepositorio`, porque la variable está declarada como `CrudRepositorio`.
+
+## Comportamiento y límites actuales
+
+- Los identificadores se generan con un contador estático en `Cliente`.
+- `porId` devuelve `null` si no encuentra el cliente; editar o eliminar un identificador inexistente no modifica datos.
+- El ordenamiento admite `id`, `nombre` y `apellido`, con `Direccion.ASC` o `Direccion.DESC`, y modifica el orden de la colección interna.
+- `listar()` devuelve la lista interna mutable; no es una copia defensiva.
+- La paginación recibe índices, no números de página: `listar(1, 3)` devuelve los elementos en las posiciones 1 y 2. Devuelve una copia de ese intervalo.
+- La implementación ajusta algunos límites de paginación, pero no valida todos los valores negativos. Usa `0 <= desde <= hasta <= tamaño` para evitar excepciones.
+- No hay persistencia, API web, validación completa de entradas ni garantías de uso concurrente.
+
+## Autor y licencia
+
+Kevin Royo. Proyecto distribuido bajo la licencia MIT incluida en `LICENSE`.
